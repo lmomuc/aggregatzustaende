@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fest, flüssig, gasförmig</title>
+<meta name="claude:search" content="Interaktives Lernlabor zu den Aggregatzuständen für den Chemieunterricht Klasse 7. Schülerinnen und Schüler steuern ein Teilchenmodell mit einem Temperaturregler, nehmen eine Erhitzungskurve von Eis auf, ordnen die Zustandsänderungen zu und lösen ein Quiz in drei Niveaustufen. Punkte, Abzeichen und ein Fortschrittscode ohne Login.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, neugierig, klar – ein Schülerlabor, kein Spielautomat
+   IDEA: ein Laborheft mit Versuchsstationen; jede Station ein Experiment zum Anfassen
+   PICTURE: das Teilchenlabor ganz oben – Gefäß mit lebenden Teilchen und Thermometer
+   COLOUR and TYPE: Eisblau-Grund, Wasserblau führend, Flammenorange als Akzent; Baloo 2 + Nunito
+   LAYOUT: Kopfleiste mit Name und Punkten, Stationen als volle Bänder untereinander, Urkunde am Ende */
+:root{color-scheme:light dark;--bg:light-dark(#eaf5ff,#08162a);--card:light-dark(#ffffff,#11233c);--ink:light-dark(#0c2340,#e9f2ff);--mute:light-dark(#4b6386,#a4b8d4);--blue:light-dark(#1764d6,#5b9dff);--ice:light-dark(#cde7ff,#1a3456);--flame:#ff5a1f;--ok:light-dark(#11804a,#4fd18c);--bad:light-dark(#c62828,#ff7b7b);--line:light-dark(#c6dbf2,#24406a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.card{background:var(--card);border-radius:18px;padding:clamp(16px,2.4vw,26px);box-shadow:0 1px 0 var(--line),0 8px 24px -16px #0b2a5a55}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:10px max(5vw,16px)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.top .brand{font:800 20px "Baloo 2",sans-serif;margin-right:auto}
+.who{display:flex;align-items:center;gap:8px}.who input{width:170px;height:40px;border-radius:10px;border:0;padding:0 10px;font-size:16px;color:#0c2340;background:#fff}
+.score{display:flex;align-items:center;gap:10px;font-weight:800}.score .bar{width:120px;height:10px;border-radius:5px;background:#ffffff40;overflow:hidden}.score .bar i{display:block;height:100%;background:var(--flame);width:0;transition:width .4s}
+nav.st{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--ice)}
+nav.st a{flex:none;text-decoration:none;color:var(--ink);font-weight:800;padding:8px 14px;border-radius:999px;background:var(--card);font-size:15px}
+nav.st a.ok{background:var(--ok);color:#fff}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand">Fest, flüssig, gasförmig</div>
+  <label class="who">Dein Name <input id="name" maxlength="30" placeholder="Vorname oder Spitzname" autocomplete="off"></label>
+  <div class="score"><span id="pts">0</span>&nbsp;/&nbsp;<span id="max">0</span> Punkte <span class="bar"><i id="bar"></i></span></div>
+</div></header>
+<nav class="st" aria-label="Stationen">
+  <a href="#teilchen" data-g="teilchen">1 Teilchenlabor</a>
+  <a href="#kurve" data-g="kurve">2 Erhitzungskurve</a>
+  <a href="#uebergaenge" data-g="ue">3 Übergänge</a>
+  <a href="#quiz" data-g="quiz">4 Quiz</a>
+  <a href="#urkunde">Urkunde</a>
+</nav>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.lead{color:var(--mute);max-width:62ch;margin:8px 0 18px}
+.fig{position:relative;height:340px;border-radius:16px;background:linear-gradient(var(--card),var(--ice));overflow:hidden}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.state{position:absolute;left:14px;top:12px;font:800 22px "Baloo 2",sans-serif;padding:2px 12px;border-radius:10px;background:var(--card)}
+.thermo{position:absolute;right:14px;top:12px;bottom:12px;width:64px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.thermo .tube{flex:1;width:14px;border-radius:7px;background:var(--card);border:2px solid var(--line);position:relative;overflow:hidden}
+.thermo .tube i{position:absolute;left:0;right:0;bottom:0;background:var(--flame);transition:height .15s}
+.thermo b{font:800 18px "Baloo 2",sans-serif;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.seg button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.slide{display:flex;align-items:center;gap:10px}.slide input{flex:1;accent-color:var(--flame);height:44px}
+.slide button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:20px}
+.mis{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.mis li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.mis li::before{content:"";flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);margin-top:2px}
+.mis li.done{color:var(--ok);font-weight:700}.mis li.done::before{background:var(--ok);border-color:var(--ok)}
+.mis small{display:block;color:var(--mute);font-weight:600}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{width:110px;height:44px;border-radius:10px;border:2px solid var(--line);padding:0 10px;font-size:16px;background:var(--card)}
+.go{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--flame);color:#fff;font-weight:800}
+.qb{margin-top:16px}.q{font-weight:800;margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+.opt.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opt.right{border-color:var(--ok);background:var(--ok);color:#fff}
+.fb{min-height:1.4em;margin:6px 0 0;font-weight:700;color:var(--mute)}.solved .fb{color:var(--ok)}
+.wiss{background:var(--card);border-left:6px solid var(--flame);border-radius:14px;margin:0 0 20px;max-width:900px}
+.wiss summary{cursor:pointer;min-height:48px;display:flex;align-items:center;padding:8px 16px;font:800 19px "Baloo 2",sans-serif;list-style:none}
+.wiss summary::-webkit-details-marker{display:none}.wiss summary::before{content:"+";display:grid;place-items:center;width:26px;height:26px;margin-right:10px;border-radius:50%;background:var(--flame);color:#fff;flex:none}
+.wiss[open] summary::before{content:"–"}.wiss .in{padding:0 18px 16px}.wiss p{margin:0 0 10px}
+.wtri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 10px}.wtri div{background:var(--bg);border-radius:12px;padding:10px}.wtri b{display:block;font-family:"Baloo 2",sans-serif;font-size:18px;color:var(--blue)}
+.wtri ul{margin:4px 0 0;padding-left:18px;font-size:15px}
+.wt{border-collapse:collapse;font-size:15px;margin:4px 0 10px}.wt th,.wt td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:right}.wt th:first-child,.wt td:first-child{text-align:left}.wt td{white-space:nowrap}
+.merk{background:var(--ice);border-radius:10px;padding:8px 12px;font-weight:700}
+@media(max-width:640px){.wtri{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:1px 8px;border-radius:6px;background:var(--ice);margin-left:6px;vertical-align:2px}
+@media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="teilchen"><div class="wrap">
+  <h2>Station 1: Das Teilchenlabor</h2>
+  <p class="lead">Alle Stoffe bestehen aus winzigen Teilchen, die sich ständig bewegen. Wähle einen Stoff und verändere die Temperatur. Beobachte genau, was die Teilchen tun.</p>
+  <details class="wiss"><summary>Wissen: Das Teilchenmodell</summary><div class="in">
+    <p>Alle Stoffe sind aus winzigen Teilchen aufgebaut. Die Teilchen eines Stoffes sind gleich groß und gleich schwer. Sie bewegen sich ständig. Wird ein Stoff erwärmt, bewegen sich seine Teilchen stärker.</p>
+    <div class="wtri">
+      <div><b>fest</b><ul><li>sehr nah beieinander</li><li>regelmäßig angeordnet</li><li>schwingen nur auf ihren Plätzen hin und her</li></ul></div>
+      <div><b>flüssig</b><ul><li>noch nah beieinander</li><li>unregelmäßig angeordnet</li><li>können die Plätze tauschen</li></ul></div>
+      <div><b>gasförmig</b><ul><li>weit voneinander entfernt</li><li>völlig ungeordnet</li><li>bewegen sich sehr schnell und füllen den ganzen Raum</li></ul></div>
+    </div>
+    <p class="merk">Die Teilchen selbst verändern sich nicht. Sie werden nicht größer oder kleiner, nur ihre Bewegung und ihre Anordnung ändern sich.</p>
+  </div></details>
+  <div class="lab">
+    <div class="card">
+      <div class="fig" id="pfig"><canvas id="pcan"></canvas><div class="state" id="pstate">flüssig</div>
+        <div class="thermo"><b id="ptemp">20 °C</b><div class="tube"><i id="ptube"></i></div></div></div>
+      <div class="seg" id="subs" role="group" aria-label="Stoff wählen"></div>
+      <div class="slide"><button id="tm" aria-label="kälter">–</button><input type="range" id="trange" aria-label="Temperatur"><button id="tp" aria-label="wärmer">+</button></div>
+    </div>
+    <div class="card">
+      <h3>Deine Forschungsaufträge</h3>
+      <ul class="mis" id="mis"></ul>
+      <p class="q">Bei welcher Temperatur siedet Alkohol? Finde es mit dem Regler heraus. <span class="tag">15 P</span></p>
+      <div class="num"><input id="alk" type="number" inputmode="numeric" placeholder="°C"><button class="go" id="alkgo">Prüfen</button></div>
+      <p class="fb" id="alkfb"></p>
+      <div class="qb" id="p1"></div><div class="qb" id="p2"></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#kurve{background:var(--ice)}
+.kl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px}
+.beaker{position:relative;height:300px;border-radius:14px;background:var(--bg);overflow:hidden}.beaker canvas{position:absolute;inset:0;width:100%;height:100%}
+.kfig{position:relative;height:300px}.kfig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.ctl button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800}
+.ctl .go{border:0}
+.read{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-weight:800}.read span{white-space:nowrap}
+.phase{margin-top:6px;color:var(--blue);font-weight:800;min-height:1.5em}
+.kq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+@media(max-width:860px){.kl,.kq{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="kurve"><div class="wrap">
+  <h2>Station 2: Die Erhitzungskurve</h2>
+  <p class="lead">Eiswürfel aus dem Gefrierfach (–20 °C) werden mit dem Brenner erhitzt. Starte den Versuch und beobachte das Thermometer. Die Messwerte werden automatisch in das Diagramm eingetragen.</p>
+  <details class="wiss"><summary>Wissen: Warum bleibt die Temperatur manchmal stehen?</summary><div class="in">
+    <p>Solange Eis schmilzt, bleibt die Temperatur bei 0 °C, obwohl weiter geheizt wird. Die zugeführte Wärme wird gebraucht, damit die Teilchen ihre festen Plätze verlassen können. Erst wenn alles Eis geschmolzen ist, wird das Wasser wärmer.</p>
+    <p>Beim Sieden ist es genauso: Die Temperatur bleibt bei 100 °C, bis alles Wasser verdampft ist. Jetzt wird die Wärme gebraucht, damit sich die Teilchen weit voneinander entfernen können.</p>
+    <p class="merk">Waagerechte Stücke in der Kurve zeigen dir die Schmelztemperatur und die Siedetemperatur eines Stoffes.</p>
+  </div></details>
+  <div class="kl">
+    <div class="card"><div class="beaker"><canvas id="bcan"></canvas></div>
+      <div class="ctl"><button class="go" id="kgo">Brenner an</button><button id="kreset">Neu starten</button><button id="kfast" aria-pressed="false">Zeitraffer</button></div>
+      <div class="read"><span>Zeit: <span id="kt">0</span> s</span><span>Temperatur: <span id="kT">–20</span> °C</span></div>
+      <div class="phase" id="kph">Bereit.</div></div>
+    <div class="card"><div class="kfig"><svg id="ksvg" role="img" aria-label="Temperatur-Zeit-Diagramm"></svg></div></div>
+  </div>
+  <div class="kq"><div class="card" id="k1"></div><div class="card" id="k2"></div><div class="card" id="k3"></div></div>
+</div></section>
+
+<style>
+.ul{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.tri{width:100%;height:auto;display:block}
+.tri .node{font:800 18px "Baloo 2",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--blue);background:var(--card);font-weight:800;color:var(--blue)}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff}.chip.used{opacity:.35}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.row .n{width:30px;height:30px;border-radius:50%;background:var(--flame);color:#fff;display:grid;place-items:center;font-weight:800}
+.slot{min-height:44px;border-radius:12px;border:2px dashed var(--line);background:var(--bg);font-weight:800}
+.slot.full{border-style:solid;border-color:var(--blue)}.slot.r{border-color:var(--ok);color:var(--ok)}.slot.w{border-color:var(--bad);color:var(--bad)}
+@media(max-width:820px){.ul{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="uebergaenge"><div class="wrap">
+  <h2>Station 3: Übergänge zwischen den Aggregatzuständen</h2>
+  <p class="lead">Wähle zuerst ein Fachwort aus und tippe dann auf das passende Feld. Jede Nummer gehört zu einem Pfeil im Schema.</p>
+  <details class="wiss"><summary>Wissen: Die Übergänge im Überblick</summary><div class="in">
+    <p><b>Schmelzen</b> heißt: fest wird flüssig. Den umgekehrten Weg nennt man <b>Erstarren</b>. <b>Verdampfen</b> heißt: flüssig wird gasförmig, zurück heißt es <b>Kondensieren</b>. Wird eine Flüssigkeit schon unterhalb der Siedetemperatur gasförmig, sagt man <b>Verdunsten</b>.</p>
+    <p>Manche Stoffe überspringen den flüssigen Zustand. Wird ein Feststoff direkt gasförmig, nennt man das <b>Sublimieren</b>, zum Beispiel wenn eine gefrorene Pfütze im Winter „verschwindet“. Wird ein Gas direkt fest, heißt das <b>Resublimieren</b>, zum Beispiel beim Raureif an Ästen.</p>
+  </div></details>
+  <div class="ul">
+    <div class="card"><svg class="tri" id="tri" viewBox="0 0 400 300" role="img" aria-label="Schema der Zustandsänderungen"></svg></div>
+    <div class="card" id="uebox"><div class="chips" id="chips"></div><div class="rows" id="rows"></div>
+      <div class="ctl"><button class="go" id="uego">Prüfen</button><span class="tag">30 P</span></div><p class="fb" id="uefb"></p></div>
+  </div>
+</div></section>
+
+<style>
+#quiz{background:var(--ice)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800}
+.tabs button[aria-selected=true]{background:var(--flame);border-color:var(--flame);color:#fff}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+</style>
+<section class="band" id="quiz"><div class="wrap">
+  <h2>Station 4: Quiz in drei Stufen</h2>
+  <p class="lead">Stufe I sind Grundlagen, Stufe II ist zum Anwenden, Stufe III ist für Profis. Richtig beim ersten Versuch gibt volle Punkte, beim zweiten Versuch die Hälfte.</p>
+  <details class="wiss"><summary>Wissen: Schmelz- und Siedetemperatur verraten den Stoff</summary><div class="in">
+    <p>Jeder Reinstoff hat eine ganz bestimmte Schmelztemperatur und Siedetemperatur. Man kann sie mit einem Thermometer messen und so einen unbekannten Stoff erkennen.</p>
+    <table class="wt"><thead><tr><th>Stoff</th><th>schmilzt bei</th><th>siedet bei</th></tr></thead><tbody>
+      <tr><td>Wasser</td><td>0 °C</td><td>100 °C</td></tr><tr><td>Alkohol</td><td>–117 °C</td><td>78 °C</td></tr>
+      <tr><td>Sauerstoff</td><td>–218 °C</td><td>–183 °C</td></tr><tr><td>Blei</td><td>327 °C</td><td>1744 °C</td></tr>
+      <tr><td>Kochsalz</td><td>801 °C</td><td>1465 °C</td></tr></tbody></table>
+    <p class="merk">Stoffgemische wie Schokolade haben keine genaue Schmelztemperatur. Sie schmelzen in einem Temperaturbereich.</p>
+  </div></details>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="qgrid" id="qgrid"></div>
+</div></section>
+
+<style>
+.cert{border:3px solid var(--blue);text-align:center;padding:clamp(20px,4vw,40px)}
+.cert .nm{font:800 clamp(30px,5vw,48px) "Baloo 2",sans-serif;color:var(--blue);margin:6px 0}
+.big{font:800 clamp(36px,6vw,56px) "Baloo 2",sans-serif;color:var(--flame);line-height:1}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0}
+.badge{padding:6px 14px;border-radius:999px;font-weight:800;background:var(--bg);color:var(--mute);border:2px solid var(--line)}
+.badge.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.code{font:700 15px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;background:var(--bg);padding:10px;border-radius:10px;margin:8px auto;max-width:640px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.tools input{width:100%;height:44px;border-radius:10px;border:2px solid var(--line);padding:0 10px;font-size:16px;background:var(--card);margin:8px 0}
+.small{font-size:14px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--flame);color:#fff;font:800 20px "Baloo 2",sans-serif;padding:8px 22px;border-radius:999px;transition:transform .3s;z-index:9}
+.toast.show{transform:translate(-50%,0)}
+</style>
+<section class="band" id="urkunde"><div class="wrap">
+  <h2>Deine Urkunde</h2>
+  <p class="lead">Zeig diese Seite deiner Lehrkraft oder mach einen Screenshot. Mit dem Fortschrittscode kannst du auf einem anderen Gerät weitermachen.</p>
+  <div class="card cert">
+    <div>Forscherurkunde Aggregatzustände für</div>
+    <div class="nm" id="cname">Bitte oben deinen Namen eintragen</div>
+    <div class="big"><span id="cpts">0</span> Punkte</div><div class="small">von <span id="cmax">0</span> möglichen · <span id="cdate"></span></div>
+    <div class="badges" id="badges"></div>
+    <div class="small">Fortschrittscode</div><div class="code" id="code"></div>
+    <button class="go" id="copy">Code kopieren</button> <span class="small" id="copyfb"></span>
+  </div>
+  <div class="tools">
+    <div class="card"><h3>Weitermachen mit Code</h3><input id="rcode" placeholder="Fortschrittscode einfügen" autocomplete="off"><button class="go" id="rgo">Laden</button><p class="fb" id="rfb"></p></div>
+    <div class="card"><h3>Von vorne beginnen</h3><p class="small">Löscht Namen und Punkte auf diesem Gerät.</p><button class="go" id="wipe" style="background:var(--bad)">Alles zurücksetzen</button></div>
+  </div>
+  <p class="small">Es werden keine Daten an einen Server geschickt. Der Fortschritt wird nur im Browser dieses Geräts gespeichert.</p>
+</div></section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const KEY='aggregat-7-v1', S={name:'',done:{},tried:{}}, ITEMS={};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){S.name=String(o.name||'');S.done=o.done||{};S.tried=o.tried||{}}}catch(e){}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()};
+let tt;const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),1600)};
+const award=(id,p)=>{if(S.done[id]!=null)return;S.done[id]=p;save();toast('+'+p+' Punkte')};
+const GROUPS=[{g:'teilchen',name:'Teilchen-Profi',ids:['m1','m2','m3','m4','alk','p1','p2']},{g:'kurve',name:'Kurven-Forscher',ids:['krun','k1','k2','k3']},{g:'ue',name:'Übergangs-Meister',ids:['ue']},{g:'q1',name:'Quiz Stufe I',ids:[]},{g:'q2',name:'Quiz Stufe II',ids:[]},{g:'q3',name:'Quiz Stufe III',ids:[]}];
+
+/* ---------- Multiple Choice ---------- */
+function mc(el,q){ITEMS[q.id]=q.pts;
+  el.innerHTML='<p class="q">'+q.text+' <span class="tag">'+q.pts+' P</span></p><div class="opts">'+q.opts.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'</div><p class="fb"></p>';
+  const fb=el.querySelector('.fb'),bs=el.querySelectorAll('.opt');
+  const mark=()=>{if(S.done[q.id]==null)return;el.classList.add('solved');bs[q.a].classList.add('right');fb.textContent='Richtig! '+q.why};
+  bs.forEach(b=>b.addEventListener('click',()=>{if(S.done[q.id]!=null)return;const i=+b.dataset.i;
+    if(i===q.a){award(q.id,S.tried[q.id]?Math.ceil(q.pts/2):q.pts);mark()}
+    else{S.tried[q.id]=1;save();b.classList.add('wrong');b.disabled=true;fb.textContent='Leider nicht. Versuch es noch einmal.'}}));
+  mark()}
+
+/* ---------- Station 1: Teilchenlabor ---------- */
+const SUBS={wasser:{n:'Wasser',mp:0,bp:100,min:-40,max:140,start:20,c:'#2f86ff'},alkohol:{n:'Alkohol',mp:-117,bp:78,min:-140,max:110,start:20,c:'#9b5cf0'},sauerstoff:{n:'Sauerstoff',mp:-218,bp:-183,min:-240,max:-160,start:-170,c:'#19b3a6'},zinn:{n:'Zinn',mp:232,bp:2602,min:150,max:320,start:200,c:'#8c97a8'}};
+let sub='wasser',T=20;
+const phase=(s,t)=>t<s.mp?'fest':t<s.bp?'flüssig':'gasförmig';
+const MIS=[{id:'m1',t:'Bringe Wasser zum Sieden: Es soll gasförmig sein.',ok:()=>sub==='wasser'&&phase(SUBS[sub],T)==='gasförmig'},
+ {id:'m2',t:'Mache Alkohol fest.',h:'Tipp: Alkohol braucht es sehr kalt.',ok:()=>sub==='alkohol'&&phase(SUBS[sub],T)==='fest'},
+ {id:'m3',t:'Mache Sauerstoff flüssig.',h:'Bei Zimmertemperatur ist Sauerstoff ein Gas.',ok:()=>sub==='sauerstoff'&&phase(SUBS[sub],T)==='flüssig'},
+ {id:'m4',t:'Bringe das Metall Zinn zum Schmelzen.',ok:()=>sub==='zinn'&&phase(SUBS[sub],T)==='flüssig'}];
+MIS.forEach(m=>ITEMS[m.id]=10);ITEMS.alk=15;
+const rng=$('trange');
+$('subs').innerHTML=Object.entries(SUBS).map(([k,s])=>'<button data-s="'+k+'">'+s.n+'</button>').join('');
+function setSub(k){sub=k;const s=SUBS[k];rng.min=s.min;rng.max=s.max;rng.step=1;T=s.start;rng.value=T;
+  document.querySelectorAll('#subs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));upd()}
+function upd(){const s=SUBS[sub],ph=phase(s,T);$('ptemp').textContent=T+' °C';$('pstate').textContent=s.n+' ist '+ph;
+  $('ptube').style.height=((T-s.min)/(s.max-s.min)*100)+'%';MIS.forEach(m=>{if(S.done[m.id]==null&&m.ok())award(m.id,10)});drawMis()}
+function drawMis(){$('mis').innerHTML=MIS.map(m=>'<li class="'+(S.done[m.id]!=null?'done':'')+'"><span>'+m.t+(m.h?'<small>'+m.h+'</small>':'')+'</span></li>').join('')}
+$('subs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSub(b.dataset.s)});
+rng.addEventListener('input',()=>{T=+rng.value;upd()});
+$('tm').addEventListener('click',()=>{T=Math.max(+rng.min,T-1);rng.value=T;upd()});
+$('tp').addEventListener('click',()=>{T=Math.min(+rng.max,T+1);rng.value=T;upd()});
+$('alkgo').addEventListener('click',()=>{const v=parseFloat(String($('alk').value).replace(',','.'));const fb=$('alkfb');
+  if(S.done.alk!=null){fb.textContent='Schon gelöst: Alkohol siedet bei 78 °C.';return}
+  if(isNaN(v)){fb.textContent='Bitte eine Zahl eingeben.';return}
+  if(Math.abs(v-78)<=2){award('alk',S.tried.alk?8:15);fb.textContent='Richtig! Alkohol siedet bei 78 °C, also früher als Wasser.'}
+  else{S.tried.alk=1;save();fb.textContent=v<78?'Noch zu niedrig. Beobachte, wann die Teilchen den ganzen Raum füllen.':'Zu hoch. Bei dieser Temperatur ist Alkohol schon länger gasförmig.'}});
+mc($('p1'),{id:'p1',pts:10,text:'Was beobachtest du, wenn die Temperatur steigt?',opts:['Die Teilchen werden größer.','Die Teilchen bewegen sich schneller.','Es werden weniger Teilchen.','Nichts verändert sich.'],a:1,why:'Je wärmer ein Stoff ist, desto stärker bewegen sich seine Teilchen. Ihre Größe bleibt gleich.'});
+mc($('p2'),{id:'p2',pts:10,text:'Wie sind die Teilchen in einem Gas angeordnet?',opts:['dicht gepackt und regelmäßig','nah beieinander, sie tauschen die Plätze','weit voneinander entfernt, sie füllen den ganzen Raum'],a:2,why:'Gasteilchen sind völlig ungeordnet und weit voneinander entfernt.'});
+
+const pc=$('pcan'),px=pc.getContext('2d');let P=[],G={};const N=48;
+function initP(){const r=pc.getBoundingClientRect(),d=devicePixelRatio||1;pc.width=r.width*d;pc.height=r.height*d;px.setTransform(d,0,0,d,0,0);
+  const W=r.width,H=r.height,rad=7,sp=rad*2.2,bw=Math.min(W*.62,270),bx=(W-bw)/2-30*(W>420?1:0),top=58,bot=H-14;
+  G={W,H,rad,bx,bw,top,bot,liq:bot-48*(sp*1.05)**2/(bw-2*rad)-14};
+  const cols=8,ox=bx+bw/2-(cols-1)*sp/2;
+  P=Array.from({length:N},(_,i)=>{const hx=ox+(i%cols)*sp,hy=bot-rad-1-Math.floor(i/cols)*sp;const o=P[i];return{hx,hy,x:o?Math.min(Math.max(o.x,bx+rad),bx+bw-rad):hx,y:o?Math.min(Math.max(o.y,top+rad),bot-rad):hy,vx:0,vy:0}})}
+function stepP(){const s=SUBS[sub],ph=phase(s,T),f=(T-s.min)/(s.max-s.min),{rad,bx,bw,top,bot,liq}=G;
+  for(const p of P){if(ph==='fest'){const a=.5+2.4*f;p.x+=(p.hx-p.x)*.12+(Math.random()-.5)*a;p.y+=(p.hy-p.y)*.12+(Math.random()-.5)*a;p.vx=p.vy=0;continue}
+    if(ph==='flüssig'){const k=.3+.5*f;p.vx+=(Math.random()-.5)*k;p.vy+=(Math.random()-.5)*k+.06;if(p.y<liq)p.vy+=.35;const v=Math.hypot(p.vx,p.vy),m=.9+2.2*f;if(v>m){p.vx*=m/v;p.vy*=m/v}}
+    else{const v=Math.hypot(p.vx,p.vy)||.01,g=2.6+3.5*f;if(v<.2){p.vx=(Math.random()-.5)*g;p.vy=(Math.random()-.5)*g}else{const c=.92+.08*g/v;p.vx*=c;p.vy*=c}}
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<bx+rad){p.x=bx+rad;p.vx=Math.abs(p.vx)}if(p.x>bx+bw-rad){p.x=bx+bw-rad;p.vx=-Math.abs(p.vx)}
+    if(p.y<top+rad){p.y=top+rad;p.vy=Math.abs(p.vy)}if(p.y>bot-rad){p.y=bot-rad;p.vy=-Math.abs(p.vy)*.8}}
+  if(ph!=='fest'){const m2=(rad*2)**2;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
+    if(d2<m2&&d2>0){const d=Math.sqrt(d2),o=(rad*2-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*o;a.y-=uy*o;b.x+=ux*o;b.y+=uy*o;
+      if(ph==='gasförmig'){const t1=a.vx,t2=a.vy;a.vx=b.vx;a.vy=b.vy;b.vx=t1;b.vy=t2}}}}}
+function drawP(){const s=SUBS[sub],ph=phase(s,T),{W,H,rad,bx,bw,top,bot,liq}=G;px.clearRect(0,0,W,H);
+  if(ph==='flüssig'){px.fillStyle=s.c+'22';px.fillRect(bx,liq-rad,bw,bot-liq+rad)}
+  px.lineWidth=3;px.strokeStyle=s.c+'99';px.beginPath();px.roundRect(bx-3,top-3,bw+6,bot-top+6,12);px.stroke();
+  for(const p of P){px.beginPath();px.arc(p.x,p.y,rad,0,7);px.fillStyle=s.c;px.fill();px.beginPath();px.arc(p.x-2.2,p.y-2.4,2.2,0,7);px.fillStyle='#ffffffaa';px.fill()}}
+const loopP=()=>{if(G.W){stepP();drawP()}requestAnimationFrame(loopP)};
+const roP=new ResizeObserver(initP);roP.observe(pc);
+
+/* ---------- Station 2: Erhitzungskurve ---------- */
+const K={T:-20,t:0,m:0,b:0,on:false,fast:false,end:false,data:[[0,-20]]};ITEMS.krun=10;
+const PH=['Eis erwärmt sich.','Eis schmilzt. Die Temperatur bleibt bei 0 °C!','Wasser erwärmt sich.','Wasser siedet. Die Temperatur bleibt bei 100 °C!','Wasserdampf erwärmt sich.','Versuch beendet. Schau dir die Kurve genau an.'];
+const kstage=()=>K.end?5:K.T<0?0:K.m<1?1:K.T<100?2:K.b<1?3:4;
+function kstep(dt){if(!K.on)return;
+  if(K.T<0&&K.m<1)K.T=Math.min(0,K.T+2*dt);else if(K.m<1)K.m=Math.min(1,K.m+dt/20);else if(K.T<100)K.T=Math.min(100,K.T+2*dt);else if(K.b<1)K.b=Math.min(1,K.b+dt/40);else if(K.T<130)K.T=Math.min(130,K.T+4*dt);
+  else{K.on=false;K.end=true;$('kgo').textContent='Brenner an';award('krun',10)}
+  const pt=Math.floor(K.t);K.t+=dt;if(Math.floor(K.t)>pt){K.data.push([Math.floor(K.t),K.T]);drawK()}}
+function kread(){$('kt').textContent=Math.floor(K.t);$('kT').textContent=String(Math.round(K.T)).replace('-','–');$('kph').textContent=K.t===0&&!K.on?'Bereit.':PH[kstage()]}
+const ks=$('ksvg');
+function drawK(){const W=ks.clientWidth,H=ks.clientHeight;if(!W)return;const l=44,r=10,t=10,b=34,x=v=>l+v/140*(W-l-r),y=v=>t+(140-v)/170*(H-t-b);
+  let g='';for(let v=-20;v<=140;v+=20){g+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="'+(v===0||v===100?2:1)+'"'+(v===0||v===100?' stroke-dasharray="6 4"':'')+'/><text x="'+(l-6)+'" y="'+(y(v)+5)+'" text-anchor="end" font-size="13" fill="var(--mute)">'+v+'</text>'}
+  for(let s=0;s<=140;s+=W<520?40:20)g+='<text x="'+x(s)+'" y="'+(H-b+20)+'" text-anchor="middle" font-size="13" fill="var(--mute)">'+s+'</text>';
+  g+='<text x="'+(W-r)+'" y="'+(H-2)+'" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink)">Zeit in s</text><text x="'+(l+4)+'" y="'+(t+14)+'" font-size="13" font-weight="700" fill="var(--ink)">Temperatur in °C</text>';
+  g+='<polyline fill="none" stroke="var(--flame)" stroke-width="3" stroke-linejoin="round" points="'+K.data.map(([a,c])=>x(a)+','+y(c)).join(' ')+'"/>';
+  const L=K.data[K.data.length-1];g+='<circle cx="'+x(L[0])+'" cy="'+y(L[1])+'" r="5" fill="var(--flame)"/>';ks.innerHTML=g}
+const roK=new ResizeObserver(drawK);roK.observe(ks);
+const bc=$('bcan'),bx2=bc.getContext('2d');let BB={},bub=[];
+const roB=new ResizeObserver(()=>{const r=bc.getBoundingClientRect(),d=devicePixelRatio||1;bc.width=r.width*d;bc.height=r.height*d;bx2.setTransform(d,0,0,d,0,0);BB={W:r.width,H:r.height}});roB.observe(bc);
+function drawB(){const{W,H}=BB;if(!W)return;const c=bx2;c.clearRect(0,0,W,H);const w=Math.min(W*.5,170),x0=(W-w)/2,top=40,bot=H-80,blue=getComputedStyle(document.body).getPropertyValue('--blue');
+  const lvl=(bot-top)*.55*(K.m*.8+.2*(K.T>=0?1:0))*(1-K.b*.85);
+  if(K.m>0||K.T>=0){c.fillStyle='#4da3ff55';c.fillRect(x0,bot-lvl,w,lvl)}
+  const ice=Math.round(6*(1-K.m));for(let i=0;i<ice;i++){const ix=x0+12+(i%3)*(w-24)/3,iy=bot-30-Math.floor(i/3)*30-(K.m>0?lvl*.5:0);c.fillStyle='#e3f4ff';c.strokeStyle='#8cc8ff';c.lineWidth=2;c.beginPath();c.roundRect(ix,Math.max(top,iy),(w-24)/3-6,26,5);c.fill();c.stroke()}
+  if(K.on&&K.T>=100&&K.b<1){if(Math.random()<.5)bub.push({x:x0+10+Math.random()*(w-20),y:bot-4});}
+  bub=bub.filter(o=>(o.y-=1.6)>bot-lvl);c.strokeStyle='#ffffffcc';bub.forEach(o=>{c.beginPath();c.arc(o.x,o.y,3,0,7);c.stroke()});
+  if(K.T>=100&&K.b>0){c.strokeStyle='#9fb6cc88';c.lineWidth=3;for(let i=0;i<3;i++){const sx=x0+w*(.3+.2*i),ph=performance.now()/400+i;c.beginPath();c.moveTo(sx,top-4);c.quadraticCurveTo(sx+10*Math.sin(ph),top-20,sx,top-36);c.stroke()}}
+  c.strokeStyle=blue||'#1764d6';c.lineWidth=3;c.beginPath();c.moveTo(x0,top);c.lineTo(x0,bot);c.lineTo(x0+w,bot);c.lineTo(x0+w,top);c.stroke();
+  c.fillStyle='#8a94a6';c.fillRect(x0-12,bot+6,w+24,6);c.fillRect(W/2-10,bot+30,20,H-bot-34);c.fillRect(W/2-34,H-8,68,8);
+  if(K.on){const fl=12+Math.random()*6;c.fillStyle='#ff5a1fcc';c.beginPath();c.moveTo(W/2-10,bot+30);c.quadraticCurveTo(W/2,bot+30-fl*1.4,W/2+10,bot+30);c.fill();c.fillStyle='#3d7bffaa';c.beginPath();c.moveTo(W/2-5,bot+30);c.quadraticCurveTo(W/2,bot+30-fl*.7,W/2+5,bot+30);c.fill()}}
+$('kgo').addEventListener('click',()=>{if(K.end)return;K.on=!K.on;$('kgo').textContent=K.on?'Brenner aus':'Brenner an'});
+$('kreset').addEventListener('click',()=>{Object.assign(K,{T:-20,t:0,m:0,b:0,on:false,end:false,data:[[0,-20]]});bub=[];$('kgo').textContent='Brenner an';drawK()});
+$('kfast').addEventListener('click',e=>{K.fast=!K.fast;e.currentTarget.setAttribute('aria-pressed',K.fast);e.currentTarget.style.background=K.fast?'var(--blue)':'';e.currentTarget.style.color=K.fast?'#fff':''});
+mc($('k1'),{id:'k1',pts:10,text:'Bei welcher Temperatur verläuft die Kurve zum ersten Mal waagerecht?',opts:['–20 °C','0 °C','50 °C','100 °C'],a:1,why:'Bei 0 °C schmilzt das Eis. Das ist die Schmelztemperatur von Wasser.'});
+mc($('k2'),{id:'k2',pts:10,text:'Was passiert, während die Kurve bei 100 °C waagerecht bleibt?',opts:['Das Wasser erstarrt.','Das Eis schmilzt.','Das Wasser siedet und verdampft.','Der Brenner ist aus.'],a:2,why:'Bei 100 °C siedet Wasser. Das ist seine Siedetemperatur.'});
+mc($('k3'),{id:'k3',pts:15,text:'Der Brenner bleibt an. Warum steigt die Temperatur beim Schmelzen trotzdem nicht?',opts:['Das Thermometer ist kaputt.','Die Flamme ist zu klein.','Die Wärme wird gebraucht, damit die Teilchen ihre festen Plätze verlassen können.','Eis kann keine Wärme aufnehmen.'],a:2,why:'Die zugeführte Wärme wird für das Schmelzen gebraucht. Erst wenn alles Eis geschmolzen ist, steigt die Temperatur wieder.'});
+
+/* ---------- Station 3: Übergänge ---------- */
+const TR=[['fest','flüssig','Schmelzen'],['flüssig','fest','Erstarren'],['flüssig','gasförmig','Verdampfen'],['gasförmig','flüssig','Kondensieren'],['fest','gasförmig','Sublimieren'],['gasförmig','fest','Resublimieren']];
+const WORDS=['Kondensieren','Schmelzen','Resublimieren','Verdampfen','Erstarren','Sublimieren'];ITEMS.ue=30;
+const NODE={gasförmig:[200,46],fest:[66,252],flüssig:[334,252]};let pick=null,fill=Array(6).fill(null);
+(function tri(){let s='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>';
+  TR.forEach(([a,b],i)=>{const A=NODE[a],B=NODE[b],dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,o=11,cut=i>=4?62:52;
+    const x1=A[0]+ux*cut+nx*o,y1=A[1]+uy*cut+ny*o,x2=B[0]-ux*cut+nx*o,y2=B[1]-uy*cut+ny*o,lx=(x1+x2)/2+nx*24,ly=(y1+y2)/2+ny*24;
+    s+='<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="var(--blue)" stroke-width="3" marker-end="url(#ah)"/><circle cx="'+lx+'" cy="'+ly+'" r="12" fill="var(--flame)"/><text x="'+lx+'" y="'+(ly+5)+'" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">'+(i+1)+'</text>'});
+  Object.entries(NODE).forEach(([k,[x,y]])=>{s+='<rect x="'+(x-52)+'" y="'+(y-20)+'" width="104" height="40" rx="20" fill="var(--ice)" stroke="var(--blue)" stroke-width="2"/><text class="node" x="'+x+'" y="'+(y+6)+'" text-anchor="middle" fill="var(--ink)">'+k+'</text>'});
+  $('tri').innerHTML=s})();
+function drawUe(){const solved=S.done.ue!=null;if(solved)fill=TR.map(t=>t[2]);
+  $('chips').innerHTML=WORDS.map(w=>'<button class="chip'+(fill.includes(w)?' used':'')+'" aria-pressed="'+(pick===w)+'" data-w="'+w+'"'+(solved?' disabled':'')+'>'+w+'</button>').join('');
+  $('rows').innerHTML=TR.map(([a,b],i)=>'<div class="row"><span class="n">'+(i+1)+'</span><span>'+a+' → '+b+'</span><button class="slot'+(fill[i]?' full':'')+(solved?' r':'')+'" data-i="'+i+'"'+(solved?' disabled':'')+'>'+(fill[i]||'antippen')+'</button></div>').join('');
+  if(solved)$('uefb').textContent='Richtig! Alle sechs Übergänge stimmen.';}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;pick=pick===b.dataset.w?null:b.dataset.w;drawUe()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;const i=+b.dataset.i;
+  if(pick){const j=fill.indexOf(pick);if(j>=0)fill[j]=null;fill[i]=pick;pick=null}else fill[i]=null;drawUe()});
+$('uego').addEventListener('click',()=>{if(S.done.ue!=null)return;if(fill.some(f=>!f)){$('uefb').textContent='Fülle zuerst alle sechs Felder aus.';return}
+  const ok=TR.map((t,i)=>t[2]===fill[i]),n=ok.filter(Boolean).length;
+  if(n===6){award('ue',S.tried.ue?20:30);drawUe();return}
+  S.tried.ue=1;save();drawUe();document.querySelectorAll('#rows .slot').forEach((s,i)=>s.classList.add(ok[i]?'r':'w'));$('uefb').textContent=n+' von 6 richtig. Ändere die roten Felder und prüfe noch einmal.'});
+
+/* ---------- Station 4: Quiz ---------- */
+const Q={1:[{text:'Wie heißen die drei Aggregatzustände?',opts:['hart, weich, flüssig','fest, flüssig, gasförmig','kalt, warm, heiß','Eis, Regen, Wolke'],a:1,why:'Fest, flüssig und gasförmig sind die drei Aggregatzustände.'},
+  {text:'Bei welcher Temperatur schmilzt Eis?',opts:['0 °C','100 °C','–18 °C','37 °C'],a:0,why:'Die Schmelztemperatur von Wasser liegt bei 0 °C.'},
+  {text:'Wasser wird im Gefrierfach zu Eis. Wie heißt dieser Vorgang?',opts:['Schmelzen','Kondensieren','Erstarren','Verdampfen'],a:2,why:'Wenn ein Stoff vom flüssigen in den festen Zustand übergeht, erstarrt er.'},
+  {text:'In welchem Aggregatzustand ist Wasser bei 112 °C?',opts:['fest','flüssig','gasförmig'],a:2,why:'Über 100 °C ist Wasser gasförmig: Wasserdampf.'},
+  {text:'Wie sind die Teilchen in einem Feststoff angeordnet?',opts:['weit voneinander entfernt','dicht gepackt und regelmäßig','frei im ganzen Raum verteilt','gar nicht, es gibt keine Teilchen'],a:1,why:'Im Feststoff schwingen die Teilchen nur auf ihren festen Plätzen hin und her.'}],
+ 2:[{text:'Am kalten Badezimmerspiegel bilden sich Wassertropfen. Wie heißt der Vorgang?',opts:['Verdunsten','Kondensieren','Schmelzen','Sublimieren'],a:1,why:'Wasserdampf kühlt am Spiegel ab und wird wieder flüssig: Er kondensiert.'},
+  {text:'Eine Pfütze trocknet bei 20 °C aus. Was passiert mit dem Wasser?',opts:['Es siedet.','Es verdunstet, also wird es schon unterhalb von 100 °C gasförmig.','Es schmilzt.','Es erstarrt.'],a:1,why:'Verdunsten ist der Übergang von flüssig zu gasförmig unterhalb der Siedetemperatur.'},
+  {text:'Was passiert mit den Teilchen beim Schmelzen?',opts:['Sie werden größer.','Sie bewegen sich stärker und können die Plätze tauschen, berühren sich aber noch.','Sie fliegen weit auseinander.','Sie bleiben genau gleich.'],a:1,why:'In Flüssigkeiten sind die Teilchen noch nah beieinander, aber nicht mehr fest an ihre Plätze gebunden.'},
+  {text:'Sauerstoff schmilzt bei –218 °C und siedet bei –183 °C. Wie liegt er bei 20 °C vor?',opts:['fest','flüssig','gasförmig'],a:2,why:'20 °C liegt weit über der Siedetemperatur, also ist Sauerstoff gasförmig.'},
+  {text:'Blei wird auf einem Löffel erhitzt und dann in kaltes Wasser gegossen. Welche Vorgänge laufen ab?',opts:['Verdampfen, dann Kondensieren','erst Schmelzen, dann Erstarren','nur Schmelzen','Erstarren, dann Schmelzen'],a:1,why:'Das feste Blei schmilzt über der Flamme und erstarrt im kalten Wasser wieder.'},
+  {text:'An einem eiskalten Morgen sitzen Eiskristalle an den Ästen. Sie haben sich direkt aus dem Wasserdampf der Luft gebildet. Wie heißt dieser Vorgang?',opts:['Kondensieren','Erstarren','Resublimieren','Sublimieren'],a:2,why:'Wasserdampf wird direkt zu Eis, ohne vorher flüssig zu werden: Er resublimiert. So entsteht Raureif.'}],
+ 3:[{text:'Nasse Wäsche hängt bei –5 °C draußen. Nach einigen Tagen ist sie trocken. Was ist passiert?',opts:['Das Eis ist geschmolzen und verdunstet.','Das Wasser ist erstarrt, dann ist das Eis direkt zu Wasserdampf geworden.','Das Wasser hat gesiedet.','Die Wäsche hat das Wasser aufgesaugt.'],a:1,why:'Erst erstarrt das Wasser zu Eis, dann sublimiert das Eis direkt zu Wasserdampf.'},
+  {text:'Warum sieht man über einem Kochtopf weiße Schwaden?',opts:['Wasserdampf ist weiß.','Das ist Rauch.','Es sind winzige flüssige Wassertröpfchen. Der Wasserdampf selbst ist unsichtbar.','Die Luft wird beim Erhitzen sichtbar.'],a:2,why:'Wasserdampf ist unsichtbar. Sichtbar werden erst kleine Tröpfchen, wenn der Dampf kondensiert.'},
+  {text:'Ein Stoff schmilzt bei –117 °C und siedet bei 78 °C. Um welchen Stoff handelt es sich?',opts:['Wasser','Sauerstoff','Zinn','Alkohol'],a:3,why:'Schmelz- und Siedetemperatur sind typisch für einen Stoff. Diese Werte gehören zu Alkohol.'},
+  {text:'Warum bleibt die Temperatur beim Sieden gleich, obwohl weiter geheizt wird?',opts:['Die Wärme wird gebraucht, um die Teilchen voneinander zu trennen.','Der Brenner wird schwächer.','Die Teilchen werden langsamer.','Das Wasser kühlt sich selbst.'],a:0,why:'Die Energie wird für den Übergang in den gasförmigen Zustand gebraucht.'},
+  {text:'Warum kann man für Schokolade keine genaue Schmelztemperatur angeben?',opts:['Schokolade schmilzt nie.','Schokolade ist ein Metall.','Schokolade besteht aus mehreren Stoffen, sie ist ein Stoffgemisch.','Schokolade ist gasförmig.'],a:2,why:'Nur Reinstoffe haben eine genaue Schmelztemperatur. Ein Gemisch schmilzt über einen Temperaturbereich.'},
+  {text:'Festes, fast schwarzes Iod wird in einem Becherglas erhitzt. Es entsteht violetter Ioddampf. Oben am gekühlten Glas bilden sich wieder dunkle Kristalle. Welche Vorgänge laufen ab?',opts:['erst Schmelzen, dann Erstarren','erst Verdampfen, dann Kondensieren','erst Sublimieren, dann Resublimieren','nur Verdunsten'],a:2,why:'Iod geht direkt vom festen in den gasförmigen Zustand über (Sublimieren). Am kalten Glas wird der Dampf direkt wieder fest (Resublimieren).'}]};
+const QP={1:10,2:15,3:20};let lvl=1;
+Object.entries(Q).forEach(([l,qs])=>qs.forEach((q,i)=>{q.id='q'+l+'-'+(i+1);q.pts=QP[l];ITEMS[q.id]=q.pts;GROUPS[2+ +l].ids.push(q.id)}));
+function drawTabs(){$('tabs').innerHTML=[1,2,3].map(l=>'<button role="tab" aria-selected="'+(l===lvl)+'" data-l="'+l+'">Stufe '+'I'.repeat(l)+' · '+QP[l]+' P</button>').join('');
+  const g=$('qgrid');g.innerHTML=Q[lvl].map((_,i)=>'<div class="card" id="qq'+i+'"></div>').join('');Q[lvl].forEach((q,i)=>mc($('qq'+i),q))}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lvl=+b.dataset.l;drawTabs()}});
+
+/* ---------- Punkte, Urkunde, Code ---------- */
+const MAX=()=>Object.values(ITEMS).reduce((a,b)=>a+b,0);
+const PTS=()=>Object.values(S.done).reduce((a,b)=>a+(+b||0),0);
+const hash=s=>{let h=7;for(const ch of s)h=(h*31+ch.codePointAt(0))%1679616;return h.toString(36).padStart(4,'0')};
+const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+function code(){const p=S.name+'|'+Object.entries(S.done).map(([k,v])=>k+':'+v).join(',');return b64(p)+'.'+hash('AZ7'+p)}
+function render(){const p=PTS(),m=MAX();$('pts').textContent=p;$('max').textContent=m;$('bar').style.width=Math.min(100,p/m*100)+'%';
+  $('cpts').textContent=p;$('cmax').textContent=m;$('cname').textContent=S.name.trim()||'Bitte oben deinen Namen eintragen';
+  $('cdate').textContent=new Date().toLocaleDateString('de-DE');$('code').textContent=code();
+  const on=g=>g.ids.length&&g.ids.every(i=>S.done[i]!=null);
+  $('badges').innerHTML=GROUPS.map(g=>'<span class="badge'+(on(g)?' on':'')+'">'+g.name+'</span>').join('');
+  document.querySelectorAll('nav.st a[data-g]').forEach(a=>{const gs=a.dataset.g==='quiz'?GROUPS.slice(3):GROUPS.filter(g=>g.g===a.dataset.g);a.classList.toggle('ok',gs.every(on))})}
+$('name').value=S.name;$('name').addEventListener('input',e=>{S.name=e.target.value.slice(0,30);save()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code());$('copyfb').textContent='Kopiert!'}catch(e){$('copyfb').textContent='Bitte den Code markieren und abschreiben.'}});
+$('rgo').addEventListener('click',()=>{const fb=$('rfb');try{const[c,h]=$('rcode').value.trim().split('.');const p=unb64(c);if(hash('AZ7'+p)!==h)throw 0;
+  const k=p.lastIndexOf('|'),done={};p.slice(k+1).split(',').filter(Boolean).forEach(x=>{const[i,v]=x.split(':');if(ITEMS[i]!=null)done[i]=Math.min(+v||0,ITEMS[i])});
+  S.name=p.slice(0,k);S.done=done;S.tried={};$('name').value=S.name;save();fb.textContent='Fortschritt geladen.';setTimeout(()=>location.reload(),600)}catch(e){fb.textContent='Dieser Code ist ungültig. Bitte genau abschreiben.'}});
+let armed=false;$('wipe').addEventListener('click',e=>{if(!armed){armed=true;e.currentTarget.textContent='Wirklich alles löschen?';return}
+  S.name='';S.done={};S.tried={};$('name').value='';save();location.reload()});
+
+let last=performance.now();
+function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;kstep(dt*(K.fast?10:3));kread();drawB();requestAnimationFrame(tick)}
+setSub('wasser');drawUe();drawTabs();drawK();render();requestAnimationFrame(tick);requestAnimationFrame(loopP);
+}
+</script>
+</body>
+</html>
