@@ -168,7 +168,7 @@ nav.st a.ok{background:var(--ok);color:#fff}
 </style>
 <section class="band" id="uebergaenge"><div class="wrap">
   <h2>Station 3: Übergänge zwischen den Aggregatzuständen</h2>
-  <p class="lead">Wähle zuerst ein Fachwort aus und tippe dann auf das passende Feld. Jede Nummer gehört zu einem Pfeil im Schema.</p>
+  <p class="lead">Wähle zuerst ein Fachwort aus und tippe dann auf das passende Feld. Jede Nummer gehört zu einem Pfeil im Schema. Die Punkte gibt es, wenn du auf <b>Prüfen</b> tippst.</p>
   <details class="wiss"><summary>Wissen: Die Übergänge im Überblick</summary><div class="in">
     <p><b>Schmelzen</b> heißt: fest wird flüssig. Den umgekehrten Weg nennt man <b>Erstarren</b>. <b>Verdampfen</b> heißt: flüssig wird gasförmig, zurück heißt es <b>Kondensieren</b>. Wird eine Flüssigkeit schon unterhalb der Siedetemperatur gasförmig, sagt man <b>Verdunsten</b>.</p>
     <p>Manche Stoffe überspringen den flüssigen Zustand. Wird ein Feststoff direkt gasförmig, nennt man das <b>Sublimieren</b>, zum Beispiel wenn eine gefrorene Pfütze im Winter „verschwindet“. Wird ein Gas direkt fest, heißt das <b>Resublimieren</b>, zum Beispiel beim Raureif an Ästen.</p>
@@ -176,7 +176,7 @@ nav.st a.ok{background:var(--ok);color:#fff}
   <div class="ul">
     <div class="card"><svg class="tri" id="tri" viewBox="0 0 400 300" role="img" aria-label="Schema der Zustandsänderungen"></svg></div>
     <div class="card" id="uebox"><div class="chips" id="chips"></div><div class="rows" id="rows"></div>
-      <div class="ctl"><button class="go" id="uego">Prüfen</button><span class="tag">30 P</span></div><p class="fb" id="uefb"></p></div>
+      <div class="ctl"><button class="go" id="uego">Prüfen</button><span class="tag">je Feld 5 P</span></div><p class="fb" id="uefb"></p></div>
   </div>
 </div></section>
 
@@ -239,11 +239,12 @@ nav.st a.ok{background:var(--ok);color:#fff}
 {
 const KEY='aggregat-7-v1', S={name:'',done:{},tried:{}}, ITEMS={};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){S.name=String(o.name||'');S.done=o.done||{};S.tried=o.tried||{}}}catch(e){}
+if(S.done.ue!=null){for(let i=1;i<=6;i++)S.done['ue'+i]=5;delete S.done.ue}
 const $=id=>document.getElementById(id);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()};
 let tt;const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),1600)};
 const award=(id,p)=>{if(S.done[id]!=null)return;S.done[id]=p;save();toast('+'+p+' Punkte')};
-const GROUPS=[{g:'teilchen',name:'Teilchen-Profi',ids:['m1','m2','m3','m4','alk','p1','p2']},{g:'kurve',name:'Kurven-Forscher',ids:['krun','k1','k2','k3']},{g:'ue',name:'Übergangs-Meister',ids:['ue']},{g:'q1',name:'Quiz Stufe I',ids:[]},{g:'q2',name:'Quiz Stufe II',ids:[]},{g:'q3',name:'Quiz Stufe III',ids:[]}];
+const GROUPS=[{g:'teilchen',name:'Teilchen-Profi',ids:['m1','m2','m3','m4','alk','p1','p2']},{g:'kurve',name:'Kurven-Forscher',ids:['krun','k1','k2','k3']},{g:'ue',name:'Übergangs-Meister',ids:['ue1','ue2','ue3','ue4','ue5','ue6']},{g:'q1',name:'Quiz Stufe I',ids:[]},{g:'q2',name:'Quiz Stufe II',ids:[]},{g:'q3',name:'Quiz Stufe III',ids:[]}];
 
 /* ---------- Multiple Choice ---------- */
 function mc(el,q){ITEMS[q.id]=q.pts;
@@ -344,7 +345,7 @@ mc($('k3'),{id:'k3',pts:15,text:'Der Brenner bleibt an. Warum steigt die Tempera
 
 /* ---------- Station 3: Übergänge ---------- */
 const TR=[['fest','flüssig','Schmelzen'],['flüssig','fest','Erstarren'],['flüssig','gasförmig','Verdampfen'],['gasförmig','flüssig','Kondensieren'],['fest','gasförmig','Sublimieren'],['gasförmig','fest','Resublimieren']];
-const WORDS=['Kondensieren','Schmelzen','Resublimieren','Verdampfen','Erstarren','Sublimieren'];ITEMS.ue=30;
+const WORDS=['Kondensieren','Schmelzen','Resublimieren','Verdampfen','Erstarren','Sublimieren'];TR.forEach((_,i)=>ITEMS['ue'+(i+1)]=5);const lockd=i=>S.done['ue'+(i+1)]!=null;
 const NODE={gasförmig:[200,46],fest:[66,252],flüssig:[334,252]};let pick=null,fill=Array(6).fill(null);
 (function tri(){let s='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>';
   TR.forEach(([a,b],i)=>{const A=NODE[a],B=NODE[b],dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,o=11,cut=i>=4?62:52;
@@ -352,17 +353,20 @@ const NODE={gasförmig:[200,46],fest:[66,252],flüssig:[334,252]};let pick=null,
     s+='<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="var(--blue)" stroke-width="3" marker-end="url(#ah)"/><circle cx="'+lx+'" cy="'+ly+'" r="12" fill="var(--flame)"/><text x="'+lx+'" y="'+(ly+5)+'" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">'+(i+1)+'</text>'});
   Object.entries(NODE).forEach(([k,[x,y]])=>{s+='<rect x="'+(x-52)+'" y="'+(y-20)+'" width="104" height="40" rx="20" fill="var(--ice)" stroke="var(--blue)" stroke-width="2"/><text class="node" x="'+x+'" y="'+(y+6)+'" text-anchor="middle" fill="var(--ink)">'+k+'</text>'});
   $('tri').innerHTML=s})();
-function drawUe(){const solved=S.done.ue!=null;if(solved)fill=TR.map(t=>t[2]);
-  $('chips').innerHTML=WORDS.map(w=>'<button class="chip'+(fill.includes(w)?' used':'')+'" aria-pressed="'+(pick===w)+'" data-w="'+w+'"'+(solved?' disabled':'')+'>'+w+'</button>').join('');
-  $('rows').innerHTML=TR.map(([a,b],i)=>'<div class="row"><span class="n">'+(i+1)+'</span><span>'+a+' → '+b+'</span><button class="slot'+(fill[i]?' full':'')+(solved?' r':'')+'" data-i="'+i+'"'+(solved?' disabled':'')+'>'+(fill[i]||'antippen')+'</button></div>').join('');
-  if(solved)$('uefb').textContent='Richtig! Alle sechs Übergänge stimmen.';}
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;pick=pick===b.dataset.w?null:b.dataset.w;drawUe()});
-$('rows').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;const i=+b.dataset.i;
-  if(pick){const j=fill.indexOf(pick);if(j>=0)fill[j]=null;fill[i]=pick;pick=null}else fill[i]=null;drawUe()});
-$('uego').addEventListener('click',()=>{if(S.done.ue!=null)return;if(fill.some(f=>!f)){$('uefb').textContent='Fülle zuerst alle sechs Felder aus.';return}
-  const ok=TR.map((t,i)=>t[2]===fill[i]),n=ok.filter(Boolean).length;
-  if(n===6){award('ue',S.tried.ue?20:30);drawUe();return}
-  S.tried.ue=1;save();drawUe();document.querySelectorAll('#rows .slot').forEach((s,i)=>s.classList.add(ok[i]?'r':'w'));$('uefb').textContent=n+' von 6 richtig. Ändere die roten Felder und prüfe noch einmal.'});
+function drawUe(){TR.forEach((t,i)=>{if(lockd(i))fill[i]=t[2]});const all=TR.every((_,i)=>lockd(i));
+  $('chips').innerHTML=WORDS.map(w=>{const lk=TR.some((t,i)=>lockd(i)&&t[2]===w);return '<button class="chip'+(fill.includes(w)?' used':'')+'" aria-pressed="'+(pick===w)+'" data-w="'+w+'"'+(lk?' disabled':'')+'>'+w+'</button>'}).join('');
+  $('rows').innerHTML=TR.map(([a,b],i)=>'<div class="row"><span class="n">'+(i+1)+'</span><span>'+a+' → '+b+'</span><button class="slot'+(fill[i]?' full':'')+(lockd(i)?' r':'')+'" data-i="'+i+'"'+(lockd(i)?' disabled':'')+'>'+(fill[i]||'antippen')+'</button></div>').join('');
+  if(all)$('uefb').textContent='Richtig! Alle sechs Übergänge stimmen.';}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;pick=pick===b.dataset.w?null:b.dataset.w;drawUe()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;const i=+b.dataset.i;if(lockd(i))return;
+  if(pick){const j=fill.indexOf(pick);if(j>=0&&!lockd(j))fill[j]=null;fill[i]=pick;pick=null}else fill[i]=null;drawUe()});
+$('uego').addEventListener('click',()=>{if(TR.every((_,i)=>lockd(i)))return;
+  if(!fill.some((f,i)=>f&&!lockd(i))){$('uefb').textContent='Wähle ein Fachwort und tippe auf ein Feld, dann auf Prüfen.';return}
+  let got=0;const wr=[];TR.forEach((t,i)=>{const id='ue'+(i+1);if(lockd(i)||!fill[i])return;
+    if(fill[i]===t[2]){const p=S.tried[id]?3:5;S.done[id]=p;got+=p}else{S.tried[id]=1;wr.push(i)}});
+  save();if(got)toast('+'+got+' Punkte');drawUe();
+  wr.forEach(i=>document.querySelector('#rows .slot[data-i="'+i+'"]').classList.add('w'));
+  const n=TR.filter((_,i)=>lockd(i)).length;if(n<6)$('uefb').textContent=n+' von 6 richtig. '+(wr.length?'Die roten Felder stimmen noch nicht.':'Fülle die restlichen Felder aus.')});
 
 /* ---------- Station 4: Quiz ---------- */
 const Q={1:[{text:'Wie heißen die drei Aggregatzustände?',opts:['hart, weich, flüssig','fest, flüssig, gasförmig','kalt, warm, heiß','Eis, Regen, Wolke'],a:1,why:'Fest, flüssig und gasförmig sind die drei Aggregatzustände.'},
@@ -404,7 +408,7 @@ function render(){const p=PTS(),m=MAX();$('pts').textContent=p;$('max').textCont
 $('name').value=S.name;$('name').addEventListener('input',e=>{S.name=e.target.value.slice(0,30);save()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code());$('copyfb').textContent='Kopiert!'}catch(e){$('copyfb').textContent='Bitte den Code markieren und abschreiben.'}});
 $('rgo').addEventListener('click',()=>{const fb=$('rfb');try{const[c,h]=$('rcode').value.trim().split('.');const p=unb64(c);if(hash('AZ7'+p)!==h)throw 0;
-  const k=p.lastIndexOf('|'),done={};p.slice(k+1).split(',').filter(Boolean).forEach(x=>{const[i,v]=x.split(':');if(ITEMS[i]!=null)done[i]=Math.min(+v||0,ITEMS[i])});
+  const k=p.lastIndexOf('|'),done={};p.slice(k+1).split(',').filter(Boolean).forEach(x=>{const[i,v]=x.split(':');if(i==='ue'){for(let n=1;n<=6;n++)done['ue'+n]=5;return}if(ITEMS[i]!=null)done[i]=Math.min(+v||0,ITEMS[i])});
   S.name=p.slice(0,k);S.done=done;S.tried={};$('name').value=S.name;save();fb.textContent='Fortschritt geladen.';setTimeout(()=>location.reload(),600)}catch(e){fb.textContent='Dieser Code ist ungültig. Bitte genau abschreiben.'}});
 let armed=false;$('wipe').addEventListener('click',e=>{if(!armed){armed=true;e.currentTarget.textContent='Wirklich alles löschen?';return}
   S.name='';S.done={};S.tried={};$('name').value='';save();location.reload()});
